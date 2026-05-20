@@ -1,0 +1,9 @@
+# Churn Lens Lite — offline training dependencies.
+# Run-once, local only. NOT part of the deployed app.
+# Tested target: Python 3.12.
+
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+xgboost>=2.1
+shap>=0.46

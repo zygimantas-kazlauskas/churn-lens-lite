@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Next.js
+frontend/.next/
+frontend/out/
+frontend/build/
+.vercel/
+next-env.d.ts
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# Python
+ml/.venv/
+ml/venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Telco dataset — not redistributed (place locally, see ml/README.md)
+ml/data/*.csv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Claude Code local settings (machine-specific permission grants)
+.claude/settings.local.json
+
+# Logs
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# NOTE: frontend/public/data/predictions.json is intentionally NOT ignored.
+# It is the deployed data artifact and must be committed for Vercel.
