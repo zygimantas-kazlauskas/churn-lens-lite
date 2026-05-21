@@ -1,91 +1,141 @@
 # Churn Lens Lite
 
-A single-day, full-stack churn analytics demo. Upload a customer behavioral CSV
-(or use the bundled sample), see per-customer churn predictions with risk
-segmentation, and export filtered segments as CSV.
+A compact, full-stack **customer-churn analytics demo**. It scores every
+customer in a telecom dataset for churn risk, sorts them into traffic-light
+risk bands, and explains *why* each one is at risk using SHAP feature
+attributions — all in a fast, deploy-anywhere Next.js dashboard.
 
-> **This is a one-day sprint version of a larger project.** It was scaffolded in
-> a single working session (2026-05-20) with Claude Code (Claude Opus 4.7) as the
-> coding partner. Scope was deliberately stripped down — see *Architecture*
-> below. The build log in [`docs/build-log.md`](docs/build-log.md) records each
-> phase honestly; no multi-day history is implied.
+> **Honest framing.** This is a deliberately small portfolio piece, built
+> across **two focused sessions** — 2026-05-20 (scaffold + ML scripts) and
+> 2026-05-21 (dashboard + polish) — with **Claude Code** (Claude Opus 4.7) and
+> **Cursor** as AI coding partners. The phase-by-phase
+> [`docs/build-log.md`](docs/build-log.md) records what was built, what broke,
+> and what was deferred. No multi-day history is implied or padded.
+>
+> The churn-modeling *approach* draws on methodology I developed during an
+> earlier industry engagement — a LUISS Grand Challenge project with **Fater**
+> (the Procter & Gamble–Angelini joint venture). That work is under NDA: this
+> repository shares **none** of its data, code, or findings — only the general
+> methodology, re-applied here to the public IBM Telco Customer Churn dataset.
+
+## What it does
+
+- **KPI summary** — customers scored, high-risk count, average churn
+  probability, and model AUC.
+- **Risk distribution** — customers per traffic-light band (green / amber /
+  red).
+- **Global feature importance** — what drives churn across the whole base.
+- **Retention segments** — a per-band card with a recommended action.
+- **Customer table** — per-customer churn probability, risk band, and the
+  top-3 SHAP drivers shown inline. Searchable by ID, filterable by band,
+  paginated, and exportable to CSV.
 
 ## Architecture
 
 The ML model runs **offline, once**. [`ml/train.py`](ml/train.py) trains an
 XGBoost classifier on the IBM Telco Customer Churn dataset and writes a static
-`frontend/public/data/predictions.json`. The Next.js app reads that JSON.
+`frontend/public/data/predictions.json`. The Next.js app fetches that JSON on
+the client and renders the dashboard.
 
-There is **no runtime backend, no Python server, no live inference**. This is a
-deliberate trade-off: it keeps deployment to Vercel alone — no Render, no
-Railway.
+There is **no runtime backend, no Python server, no live inference** — a
+deliberate trade-off that keeps deployment to Vercel alone.
 
 ```
 Telco CSV ──► ml/train.py (offline, once) ──► predictions.json ──► Next.js (Vercel)
 ```
 
+## Tech stack
+
+| Layer          | Tools                                                       |
+| -------------- | ----------------------------------------------------------- |
+| Frontend       | Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui |
+| Charts / icons | Recharts, lucide-react                                       |
+| Offline ML     | Python — XGBoost, SHAP, pandas, scikit-learn                 |
+| Deploy         | Vercel (frontend only)                                      |
+
 ## Project structure
 
 ```
 churn-lens-lite/
-├── frontend/                     # Next.js 14 app (the deployed artifact)
-│   ├── app/
+├── frontend/                       # Next.js 14 app — the deployed artifact
+│   ├── app/                        # routes, layout
 │   ├── components/
-│   ├── lib/
+│   │   ├── dashboard/              # KPI cards, charts, table, segment cards
+│   │   └── ui/                     # shadcn/ui primitives
+│   ├── lib/                        # types, risk model, data loader, helpers
 │   └── public/data/predictions.json
-├── ml/                           # one-time training, NOT deployed
-│   ├── train.py
-│   ├── generate_mock.py
+├── ml/                             # one-time training — NOT deployed
+│   ├── train.py                    # real predictions (needs the Telco CSV)
+│   ├── generate_mock.py            # synthetic predictions
 │   ├── requirements.txt
-│   └── data/                     # place the Telco CSV here
+│   └── data/                       # place the Telco CSV here
 ├── docs/
-│   ├── build-log.md
-│   └── methodology.md
+│   ├── build-log.md                # honest phase-by-phase log
+│   └── methodology.md              # modeling approach
 └── README.md
 ```
 
-## Getting started
+## Running locally
 
-### Frontend
-
-```
-cd frontend
+```bash
+git clone <repo-url>
+cd churn-lens-lite/frontend
 npm install
 npm run dev
 ```
 
-The repo ships with a working `predictions.json` so the frontend runs without
-Python. (It is mock data until `train.py` is run — see below.)
+Open <http://localhost:3000>. The repo ships with a working
+`predictions.json`, so the frontend runs **without Python**.
 
-### ML (optional — only to regenerate predictions)
+## Regenerating predictions
 
-```
+The bundled `predictions.json` is **synthetic mock data** until `train.py` is
+run on the real dataset. To regenerate it:
+
+```bash
 cd ml
 python -m venv .venv
-.venv\Scripts\activate          # Windows PowerShell
+.venv\Scripts\activate            # Windows PowerShell
+# source .venv/bin/activate       # macOS / Linux
 pip install -r requirements.txt
-python train.py                  # needs the Telco CSV in ml/data/
+
+python generate_mock.py           # synthetic data (no dataset needed)
+# — or, with the real Telco CSV in ml/data/ —
+python train.py                   # real XGBoost + SHAP predictions
 ```
 
-## Mock vs. real data
-
-Until `train.py` is run on the real Telco dataset, `predictions.json` contains
-**synthetic mock data** generated by `ml/generate_mock.py`. It is structurally
-identical to real training output, so the frontend is fully demoable. The
-`meta.source` field in the JSON tells you which you are looking at
-(`"mock"` vs `"telco-customer-churn"`).
+The `meta.source` field in `predictions.json` records which you are looking at
+(`"mock"` vs `"telco-customer-churn"`). See [`ml/README.md`](ml/README.md) for
+the dataset source.
 
 ## Deployment (Vercel)
 
 The Next.js app lives in `frontend/`, **not** the repo root.
 
-> ⚠️ **In the Vercel project settings, set _Root Directory_ to `frontend`.**
-> Otherwise the build will not find the Next.js app.
+> ⚠️ In the Vercel project settings, set **Root Directory** to `frontend` —
+> otherwise the build will not find the Next.js app.
 
-## Limitations (demo-only)
+## What's next
 
-- Custom CSV upload joins on `customerID` against precomputed predictions. A CSV
-  from a different dataset shows a *"custom CSV support is demo-only"* message —
-  there is no live model.
-- Feature importance is cohort-level and precomputed at training time.
-- Risk bands: Low `[0, 0.3)`, Medium `[0.3, 0.6]`, High `(0.6, 1]`.
+Known limitations, stated honestly:
+
+- **Synthetic data only** — `train.py` is written but has not yet been run on
+  the real Telco dataset; the live numbers are mock.
+- **No tests** — there is no automated test coverage yet.
+- **Customer table** — fixed sort (churn probability, descending); no
+  click-to-sort columns.
+- **Pagination** — basic Prev / Next only; no jump-to-page.
+- **Feature importance is cohort-level** — precomputed once at training time,
+  not per-segment.
+
+A **v2** would: run `train.py` on the real dataset for true metrics; add
+click-to-sort and jump-to-page (or virtualized rows) to the table; add a unit
+and component test suite; and explore per-segment driver breakdowns.
+
+## About
+
+Built by **Žygimantas Kazlauskas** — a portfolio demo pairing applied ML with
+a clean, honest full-stack delivery.
+
+<!-- TODO: confirm final LinkedIn handle before publishing -->
+🔗 [LinkedIn](https://www.linkedin.com/in/zygimantas-kazlauskas)
