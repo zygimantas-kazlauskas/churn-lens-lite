@@ -36,7 +36,7 @@ python train.py
 ### `generate_mock.py` — synthetic predictions
 
 Produces a structurally-identical `predictions.json` with **synthetic** data so
-the frontend is demoable without the dataset. Used during the build sprint.
+the frontend is demoable without the dataset. Used during the build.
 
 ```
 python generate_mock.py

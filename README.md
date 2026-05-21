@@ -1,5 +1,7 @@
 # Churn Lens Lite
 
+**Live demo:** https://churn-lens-lite.vercel.app
+
 A compact, full-stack **customer-churn analytics demo**. It scores every
 customer in a telecom dataset for churn risk, sorts them into traffic-light
 risk bands, and explains *why* each one is at risk using SHAP feature
