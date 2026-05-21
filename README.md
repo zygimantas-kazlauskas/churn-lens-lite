@@ -137,5 +137,4 @@ and component test suite; and explore per-segment driver breakdowns.
 Built by **Žygimantas Kazlauskas** — a portfolio demo pairing applied ML with
 a clean, honest full-stack delivery.
 
-<!-- TODO: confirm final LinkedIn handle before publishing -->
 🔗 [LinkedIn](https://www.linkedin.com/in/zygimantas-kazlauskas)

@@ -2,9 +2,9 @@
 
 ## Scope
 
-This documents the modeling approach for the **single-day sprint** version of
-Churn Lens Lite. The model runs offline; the deployed app only reads its output
-(`predictions.json`).
+This documents the modeling approach for **Churn Lens Lite**, a compact
+churn-analytics demo built across two focused sessions. The model runs
+offline; the deployed app only reads its output (`predictions.json`).
 
 ## Dataset
 
@@ -63,5 +63,3 @@ A probability of exactly `0.6` falls in **Medium**. Thresholds are mirrored in
 - No hyperparameter search or cross-validation — fixed, sensible defaults.
 - No probability calibration; values are raw model outputs.
 - Cohort feature importance is static, computed once at training time.
-- Custom CSV upload in the app is matched against precomputed scores; there is
-  no live inference.
